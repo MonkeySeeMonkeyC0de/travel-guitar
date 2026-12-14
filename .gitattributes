@@ -1,0 +1,9 @@
+* text=auto
+*.step -text -diff
+*.stl binary
+*.wav binary
+*.zip binary
+*.kicad_pcb linguist-generated=true
+*.kicad_pro linguist-generated=true
+*.step linguist-generated=true
+docs/index.html linguist-generated=true

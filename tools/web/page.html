@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROAM / 06 — Play the prototype</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1ec;color:#142331;font-family:Arial,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:4vh 4vw}
+header,footer,nav,.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(34px,5vw,78px);margin:0;letter-spacing:-.055em}em{font-style:normal;color:#147767}
+small,.bar,b,footer{font:700 12px ui-monospace,monospace;letter-spacing:1px}
+header{padding-bottom:22px;border-bottom:1px solid #b9c5bf}
+nav{justify-content:flex-start;margin:22px 0}button{font:600 14px Arial;border:1px solid #bdc9c4;border-radius:8px;padding:11px 16px;background:transparent;cursor:pointer;color:inherit;touch-action:manipulation}
+button:hover{border-color:#0f806c}button:focus-visible{outline:3px solid #ff8f56}
+#sweep{margin-left:auto;background:#0b7060;color:white;border-color:transparent}
+#instruments{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{border-radius:20px;background:#101b27;color:#fff;box-shadow:inset 0 0 0 2px #364553,0 7px 0 #040e18,0 16px 22px #16283320;padding:18px 20px;user-select:none;touch-action:none}
+.bar{padding:0 0 17px;color:#b8c4cb;min-height:33px}
+#fret,#right{display:grid;grid-template-columns:23px repeat(6,1fr);gap:8px;align-items:center}
+#right{grid-template-columns:3fr 1fr}
+section button{background:#243442;color:#72ead2;border:1px solid #3e5367;min-height:clamp(36px,5.8vh,63px);padding:0;font:700 13px monospace;position:relative}
+section button.lower{color:#d1fa76}
+button.selected{background:#70e6ca;color:#142331;border-color:#b0fff2}
+button.selected.lower{background:#d1fa76;color:#142331}
+#right button.pick{text-align:left;padding-left:12px;touch-action:none}
+.pick:after{content:"";position:absolute;background:currentColor;left:54px;right:10%;height:3px;top:48%;border-radius:10px}
+.pick.hot,.pick:active{background:#e4f8ea;color:#13232c}
+#right button[data-ctl]{color:#f1f5f3;font-size:12px}#right button[data-ctl="3"]{color:#ff9574}
+#right button[data-ctl="2"].record{color:#172632;background:#ff916f}#right button[data-ctl="2"].play{color:#172632;background:#d1fa76}
+#status{color:#d1fa76;font-size:11px}footer{border-top:1px solid #b6c3c0;padding-top:18px;color:#435c60}
+p{font-size:16px;line-height:1.55;margin:29px 0 22px;max-width:880px}kbd{font:600 13px monospace}
+@media(max-width:800px){#instruments{grid-template-columns:1fr}section{padding:13px}#fret,#right{gap:5px}nav{gap:5px}nav button{padding:10px}section button{min-height:35px}.bar{padding-bottom:8px;min-height:28px}main{padding:18px 3vw}#sweep{margin-left:0}}
+</style>
+<main>
+<header><h1>ROAM <em>/ 06</em></h1><small>PLAYABLE STUDY &nbsp; • &nbsp; REV A</small></header>
+<nav><small>SHAPES</small><button data-shape="0">Em</button><button data-shape="1">C</button><button data-shape="2">G</button><button data-shape="3">D</button><button id="open">Open</button><button id="sweep">Strum ↓ &nbsp; Space</button></nav>
+<div id="instruments">
+<section><div class="bar"><b>01 &nbsp; FRET</b><span id="bank"></span></div><div id="fret"></div></section>
+<section><div class="bar"><b>02 &nbsp; VOICE</b><span id="status"></span></div><div id="right"></div></section>
+</div>
+<p>Pick a chord or tap frets to latch them. Drag down the six lanes, play <kbd>A S D F G H</kbd> or press <kbd>Space</kbd> to sweep. Tap a string name on the left to mute it. Tap <strong>Loop</strong> to record, again to repeat, and a third time to clear. <strong>Kill</strong> stops both layers.</p>
+<footer><span id="msg">SOUND STARTS WHEN YOU PLAY</span><span>LOCAL AUDIO &nbsp; / &nbsp; FIRMWARE ENGINE</span></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), names=['E2','A2','D3','G3','B3','E4'];
+const code=Uint8Array.from(atob('WASM_DATA'),c=>c.charCodeAt(0));
+const core=new WebAssembly.Instance(new WebAssembly.Module(code),{env:{sinf:Math.sin,pow:Math.pow}}).exports;
+core.__wasm_call_ctors();
+let ctx,processor,held=[0,0,0,0,0,0],bank=0,last=-1,serial=0;
+function audio(){
+ if(!ctx){
+  ctx=new AudioContext({sampleRate:44100});core.start(ctx.sampleRate);
+  processor=ctx.createScriptProcessor(512,0,1);
+  processor.onaudioprocess=e=>{
+   const a=e.outputBuffer.getChannelData(0),p=core.render(a.length);
+   a.set(new Float32Array(core.memory.buffer,p,a.length));
+  };
+  processor.connect(ctx.destination);
+  el('msg').textContent='AUDIO ON   •   44.1 kHz';
+ }
+ if(ctx.state==='suspended')ctx.resume();
+}
+function frame(deck=0){
+ const masks=[0,0,0];
+ held.forEach((f,s)=>{if(f>0)masks[(f-1)>>1]|=1<<(11-s*2-(f-1)%2)});
+ const w=core.frame(Math.floor(performance.now()),...masks,deck,false);
+ if(w===last)return;
+ last=w;bank=w&15;
+ const state=w>>12;
+ el('bank').textContent='FRETS '+(1+5*bank)+' – '+(6+5*bank);
+ el('status').textContent=['GLASS','WIRE','FELT'][(w>>4)&15]+'  /  VOL '+((w>>8)&15)+'  /  '+['IDLE','REC','PLAY'][state];
+ const loop=document.querySelector('[data-ctl="2"]');
+ loop.className=['','record','play'][state];
+ paint();
+}
+function pulse(bit){frame(1<<bit);frame(0)}
+const keys=['Bank','Tone','Loop','Kill','Vol −','Vol +'];
+for(let s=0;s<6;s++){
+ const b=document.createElement('button');b.textContent=names[s];b.style.cssText='border:0;background:none;font-size:11px';
+ b.onclick=()=>{held[s]=held[s]<0?0:-1;paint()};el('fret').append(b);
+ for(let c=1;c<=6;c++){
+  const f=document.createElement('button');f.dataset.s=s;f.dataset.c=c;
+  f.className=s>=3?'lower':'';
+  f.onclick=()=>{held[s]=held[s]===c?0:c;paint()};
+  el('fret').append(f);
+ }
+ const lane=document.createElement('button');lane.className='pick'+(s>=3?' lower':'');lane.textContent=names[s];lane.dataset.pick=s;
+ lane.onclick=e=>{if(!e.detail){audio();strike(s)}};
+ el('right').append(lane);
+ const ctl=document.createElement('button');ctl.dataset.ctl=s;ctl.textContent=keys[s].toUpperCase();
+ ctl.onclick=()=>{audio();if(s===3) serial++;pulse(10-2*s)};
+ el('right').append(ctl);
+}
+function paint(){
+ for(const f of document.querySelectorAll('[data-c]')){
+  const s=+f.dataset.s,c=+f.dataset.c;
+  f.textContent=c+bank*5;
+  f.classList.toggle('selected',c===held[s]);
+  f.setAttribute('aria-label',names[s]+' fret '+f.textContent);
+  f.setAttribute('aria-pressed',c===held[s]);
+  f.parentNode.children[s*7].textContent=held[s]===-1?'×':names[s];
+ }
+}
+function strike(s){
+ if(held[s]<0)return;
+ pulse(11-s*2);
+ const b=document.querySelector('[data-pick="'+s+'"]');
+ b.classList.add('hot');setTimeout(()=>b.classList.remove('hot'),100);
+}
+let strokes=new Map();
+function swipe(e){
+ const pick=document.elementFromPoint(e.clientX,e.clientY)?.dataset.pick;
+ if(pick===undefined)return;
+ const s=+pick,old=strokes.get(e.pointerId);
+ if(old===s)return;
+ if(old!==undefined){const d=Math.sign(s-old);for(let j=old+d;j!==s;j+=d)strike(j)}
+ strike(s);strokes.set(e.pointerId,s);
+}
+el('right').onpointerdown=e=>{if(e.target.dataset.pick!==undefined){
+ audio();e.target.setPointerCapture(e.pointerId);swipe(e);
+}};
+el('right').onpointermove=e=>{if(strokes.has(e.pointerId))swipe(e)};
+el('right').onpointerup=el('right').onpointercancel=e=>strokes.delete(e.pointerId);
+function sweep(){
+ audio();const id=++serial;
+ for(let s=0;s<6;s++)setTimeout(()=>{if(id===serial)strike(s)},s*34);
+}
+el('sweep').onclick=sweep;
+el('open').onclick=()=>{held.fill(0);paint()};
+const shapes=[[0,2,2,0,0,0],[-1,3,2,0,1,0],[3,2,0,0,0,3],[-1,-1,0,2,3,2]];
+for(const b of document.querySelectorAll('[data-shape]'))b.onclick=()=>{
+ for(let n=0;n<2&&bank;n++)pulse(10);
+ held=shapes[+b.dataset.shape].slice();paint();
+};
+document.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(e.code==='Space'){e.preventDefault();sweep();return}
+ const s='asdfgh'.indexOf(e.key.toLowerCase());
+ if(s>=0){audio();strike(s)}
+ if(e.key==='Escape'){serial++;pulse(4)}
+};
+document.onvisibilitychange=()=>{if(document.hidden){serial++;pulse(4);strokes.clear()}};
+frame();setInterval(()=>{if(ctx)frame()},5);
+</script>
+</html>

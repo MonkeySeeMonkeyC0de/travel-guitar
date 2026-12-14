@@ -1,0 +1,22 @@
+Ref,Qty,Description,Source or specification,USD_each_est
+T,1,Teensy 4.0 bare headers uninstalled,https://www.pjrc.com/store/teensy40.html,25
+A,1,PJRC Audio Adaptor Rev D or D2 only,https://www.pjrc.com/store/teensy3_audio.html,17
+H,2,1x14 straight male pin strip 2.54 mm pitch 11.5 mm total height,2.54 mm insulator and 0.64 mm square post,0.55
+F1 F2 F3 R,4,MPR121 breakout STEMMA QT version,Adafruit 1982 https://www.adafruit.com/product/1982,8
+M,1,TCA9548A breakout original 30.6 x 17.6,Adafruit 2717 https://www.adafruit.com/product/2717,7
+PCB1 PCB2,2,156 x 96 x 1.6 mm two-layer FR4 one of each,See separate fret and deck Gerber ZIPs,12
+R1-R4,4,1k ohm 1 percent axial 1/8 W,through-hole in heat shrink,0.10
+D1-D3,3,3 mm low current green LED Vf <=2.3 V at 1 mA,low-current GaP diffused green 2.54 mm lead spacing,0.35
+D4,1,3 mm low current red LED Vf <=2.2 V at 1 mA,Kingbright WP710A10LID or equivalent,0.35
+J1 J2,1,Keyed JST SM 4-way mating pigtail pair,prewired 26 AWG SMR-04V-B and SMP-04V-BC or equivalent,3
+W1,1,Insulated stranded 30 AWG hookup wire 3 m,electrodes and signals,4
+W2,1,26 AWG stranded hookup wire 2 m,logic power and returns,2
+RIG,1,Insulation and attachment kit,2 and 4 mm heat shrink plus Kapton and neutral cure electronics RTV,6
+PAD,1,Closed-cell insulating foam and acrylic transfer adhesive,1 mm 3 mm and 5 mm stock nonmetallic,4
+FIX,12,2.5 x 8 mm thread forming screws for plastic pan head,2.05 mm pilot nominal confirm using coupon,0.10
+TIE,4,Nylon cable tie 2.5 mm wide x 150 mm,three for anchors and one spare,0.10
+FEET,8,Self-adhesive rubber feet diameter 8 mm x 3 mm high,two sets of four,0.20
+CASE,1,PETG ~0.55 kg allowance,two trays two caps and coupon,12
+SKIN,2,Clear insulating PET film 0.15 to 0.25 mm incl adhesive,nonmetallic optional printed graphic,1.50
+BAND,2,Flat elastic travel strap 230 mm relaxed circumference,one around short dimension per capped module,1
+USB,1,USB-A to Micro-B data cable,suitable for Teensy 4.0,4

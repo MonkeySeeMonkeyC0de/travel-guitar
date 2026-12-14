@@ -1,0 +1,24 @@
+net,terminals,installation
+3V3,T.3V3 R.VIN J1.1,Teensy regulated output only
+0V,T.GND R.GND J1.2 D1.K D2.K D3.K D4.K,logic ground only
+DATA,T.17 R.SDA J1.3,Wire1 SDA
+CLOCK,T.16 R.SCL J1.4,Wire1 SCL
+3V3L,J2.1 M.VIN F1.VIN F2.VIN F3.VIN,3.3 V from deck
+0VL,J2.2 M.GND F1.GND F2.GND F3.GND,common return
+DATAL,J2.3 M.SDA,mux input
+CLOCKL,J2.4 M.SCL,mux input
+F1D,M.SD0 F1.SDA,columns 1 and 2
+F1C,M.SC0 F1.SCL,columns 1 and 2
+F2D,M.SD1 F2.SDA,columns 3 and 4
+F2C,M.SC1 F2.SCL,columns 3 and 4
+F3D,M.SD2 F3.SDA,columns 5 and 6
+F3C,M.SC2 F3.SCL,columns 5 and 6
+ADR,R.ADDR R.3Vo,close onboard ADDR solder bridge on R only
+BANK1,T.2 R1.1,1k
+LED1,R1.2 D1.A,green
+BANK2,T.3 R2.1,1k
+LED2,R2.2 D2.A,green
+BANK3,T.4 R3.1,1k
+LED3,R3.2 D3.A,green
+LOOP,T.5 R4.1,1k
+LED4,R4.2 D4.A,red

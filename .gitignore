@@ -1,0 +1,10 @@
+.pio/
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc
+*.kicad_prl
+*-backups/
+*.lck
+hardware/fab/fret/
+hardware/fab/deck/
